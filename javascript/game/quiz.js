@@ -11,63 +11,29 @@ var quizQuestions = [];
 var quizFont = "'Quicksand', sans-serif";
 var quizFontBold = "'Quicksand', sans-serif";
 
-// Fallback questions used when quiz-data.json is unavailable
-var fallbackQuestions = [
-    {
-        id: 1, difficulty: 1, category: "electrical",
-        question: "Hva er hovedformålet med en HAZOP-studie?",
-        options: ["Identifisere avvik fra designhensikten som kan føre til farer", "Beregne produksjonskapasitet", "Planlegge vedlikeholdsintervaller", "Dokumentere utstyrsleverandører"],
-        correctIndex: 0,
-        explanation: "HAZOP (Hazard and Operability Study) bruker guideord for å systematisk identifisere avvik fra normal drift som kan skape farlige situasjoner."
-    },
-    {
-        id: 2, difficulty: 1, category: "chemical",
-        question: "Ved hvilken konsentrasjon av H2S (hydrogensulfid) i luft er gassen umiddelbart livsfarlig?",
-        options: ["1 ppm", "10 ppm", "100 ppm", "1000 ppm"],
-        correctIndex: 2,
-        explanation: "H2S er livsfarlig ved ca. 100 ppm (IDLH). Ved 10 ppm er grensen for 8-timers eksponering. Over 100 ppm kan det føre til bevisstløshet og død i løpet av minutter."
-    },
-    {
-        id: 3, difficulty: 2, category: "emergency",
-        question: "Hva er den korrekte handlingsrekkefølgen ved gassalarm offshore?",
-        options: ["Gå til mønstringsstasjon → ta på redningsvest → vent på instruksjoner", "Ring alarmsentralen → evakuer selv → varsle kolleger", "Fortsett arbeidet til det kommer ny beskjed", "Løp til nærmeste livbåt umiddelbart"],
-        correctIndex: 0,
-        explanation: "Ved gassalarm: Gå rolig til mønstringsstasjon, ta på redningsvest, og vent på instruksjoner fra beredskapsledelse. Ikke panikk, og følg opplært rute."
-    },
-    {
-        id: 4, difficulty: 2, category: "ppe",
-        question: "Hvilke klær er PÅBUDT i områder med brann- og eksplosjonsfare offshore?",
-        options: ["Vanlige arbeidsklær i bomull", "Flammehemmende (FR) klær godkjent etter EN ISO 11612", "Syntetiske klær med refleks", "Regntøy med høy synlighet"],
-        correctIndex: 1,
-        explanation: "I områder med brann/eksplosjonsfare er flammehemmende (FR) klær påbudt. Syntetiske materialer smelter og forverrer brannskader."
-    },
-    {
-        id: 5, difficulty: 3, category: "electrical",
-        question: "Hva er formålet med en Arbeidstillatelse (AT) i olje- og gassindustrien?",
-        options: ["Sikre at alle farer er identifisert og kontrollert før arbeid starter", "Dokumentere arbeidstimer for fakturering", "Registrere hvem som har tilgang til plattformen", "Planlegge helikoptertransport"],
-        correctIndex: 0,
-        explanation: "Arbeidstillatelsen (AT/PTW) er et formelt dokument som sikrer at alle farer er identifisert, risikoreduserende tiltak er på plass, og at arbeid kan utføres trygt."
-    }
-];
-
-// Load quiz data from JSON file
+// Load quiz questions — uses config.json questions, falls back to quiz-data.json
 function loadQuizData() {
+    // First try config.json questions
+    if (gameConfig && gameConfig.questions && gameConfig.questions.length > 0) {
+        quizQuestions = gameConfig.questions;
+        console.log('Lastet ' + quizQuestions.length + ' spørsmål fra config.json');
+        return;
+    }
+
+    // Then try external quiz-data.json
     fetch('./javascript/game/quiz-data.json')
         .then(function(response) {
-            if (!response.ok) throw new Error('Kunne ikke laste quiz-data.json');
+            if (!response.ok) throw new Error('quiz-data.json not found');
             return response.json();
         })
         .then(function(data) {
             if (Array.isArray(data) && data.length > 0) {
                 quizQuestions = data;
-                console.log('Lastet ' + quizQuestions.length + ' HMS-spørsmål fra quiz-data.json');
-            } else {
-                throw new Error('Ugyldig data');
+                console.log('Lastet ' + quizQuestions.length + ' spørsmål fra quiz-data.json');
             }
         })
         .catch(function(err) {
-            console.warn('Bruker fallback-spørsmål: ' + err.message);
-            quizQuestions = fallbackQuestions;
+            console.warn('Ingen spørsmål tilgjengelig: ' + err.message);
         });
 }
 
@@ -120,24 +86,19 @@ function drawQuizOverlay(question, context) {
     var centerX = screenWidth / 2;
 
     // Background with gradient-like effect
-    var bg = scene.add.rectangle(0, screenHeight / 2, worldWidth, screenHeight, 0x0a1a3e, 0.97).setScrollFactor(0);
+    var bgColor = gameConfig ? configColor(gameConfig.colors.quizBg) : 0x0a1a3e;
+    var bg = scene.add.rectangle(0, screenHeight / 2, worldWidth, screenHeight, bgColor, 0.97).setScrollFactor(0);
     bg.depth = 6;
     quizGroup.add(bg);
 
     // Decorative top/bottom bars
-    var topBar = scene.add.rectangle(0, screenHeight * 0.04, worldWidth, screenHeight * 0.005, 0x3B82F6, 0.8).setScrollFactor(0);
+    var barColor = gameConfig ? configColor(gameConfig.colors.topBar) : 0x3B82F6;
+    var topBar = scene.add.rectangle(0, screenHeight * 0.04, worldWidth, screenHeight * 0.005, barColor, 0.8).setScrollFactor(0);
     topBar.depth = 7;
     quizGroup.add(topBar);
 
-    // Category label
-    var categoryNames = {
-        electrical: "⚡ PROSESSIKKERHET",
-        fall: "🪜 ARBEID I HØYDEN",
-        confined: "🔲 TRANGE ROM / INNELUKKET",
-        chemical: "☠ KJEMISK / GASSFARE",
-        ppe: "🦺 VERNEUTSTYR",
-        emergency: "🚨 NØDPROSEDYRER OFFSHORE"
-    };
+    // Category label — from config
+    var categoryNames = gameConfig ? gameConfig.categories : {};
     var categoryText = categoryNames[question.category] || "🔧 HMS";
 
     // Difficulty stars
@@ -146,16 +107,19 @@ function drawQuizOverlay(question, context) {
         stars += s < question.difficulty ? "★" : "☆";
     }
 
+    var accentColor = gameConfig ? gameConfig.colors.accent : '#3B82F6';
+    var lightColor = gameConfig ? gameConfig.colors.light : '#60A5FA';
+
     var headerText = scene.add.text(centerX, screenHeight * 0.06, categoryText, {
         fontFamily: quizFontBold, fontSize: (screenWidth / 40), fontStyle: 'bold',
-        align: 'center', fill: '#3B82F6'
+        align: 'center', fill: accentColor
     }).setOrigin(0.5, 0).setScrollFactor(0);
     headerText.depth = 7;
     quizGroup.add(headerText);
 
     var diffText = scene.add.text(centerX, screenHeight * 0.12, 'Nivå: ' + stars, {
         fontFamily: quizFont, fontSize: (screenWidth / 55),
-        align: 'center', fill: '#60A5FA'
+        align: 'center', fill: lightColor
     }).setOrigin(0.5, 0).setScrollFactor(0);
     diffText.depth = 7;
     quizGroup.add(diffText);
@@ -201,7 +165,8 @@ function drawQuizOverlay(question, context) {
             // Letter badge background
             var badgeX = centerX - screenWidth * 0.34;
             var badgeY = optionStartY + (index * optionSpacing) + screenWidth / 100;
-            var badge = scene.add.circle(badgeX, badgeY, screenWidth / 70, 0x1E40AF, 0.8).setScrollFactor(0);
+            var badgeColor = gameConfig ? configColor(gameConfig.colors.badge) : 0x1E40AF;
+            var badge = scene.add.circle(badgeX, badgeY, screenWidth / 70, badgeColor, 0.8).setScrollFactor(0);
             badge.depth = 7;
             quizGroup.add(badge);
             optionBadges.push(badge);
@@ -239,7 +204,7 @@ function drawQuizOverlay(question, context) {
             var hoverOff = function() {
                 if (!answered) {
                     optText.setColor('#dddddd');
-                    badge.setFillStyle(0x1E40AF, 0.8);
+                    badge.setFillStyle(badgeColor, 0.8);
                 }
             };
             optText.on('pointerover', hoverOn);
@@ -352,7 +317,7 @@ function drawQuizOverlay(question, context) {
 
                     var bonusText = scene.add.text(centerX, screenHeight * 0.72, '+' + bonus + ' poeng!', {
                         fontFamily: quizFontBold, fontSize: (screenWidth / 35), fontStyle: 'bold',
-                        align: 'center', fill: '#60A5FA'
+                        align: 'center', fill: lightColor
                     }).setOrigin(0.5, 0).setScrollFactor(0);
                     bonusText.depth = 7;
                     quizGroup.add(bonusText);

@@ -26,7 +26,8 @@ function createHUD() {
 function updateScore() {
     if (!this.scoreText) return;
 
-    this.scoreText.setText('OPERATOR\n' + score.toString().padStart(6, '0'));
+    var role = (gameConfig && gameConfig.playerRole) ? gameConfig.playerRole : 'SPILLER';
+    this.scoreText.setText(role + '\n' + score.toString().padStart(6, '0'));
 }
 
 function updateTimer() {

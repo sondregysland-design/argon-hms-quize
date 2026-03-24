@@ -1,0 +1,70 @@
+{
+  "companyName": "Argon Solutions",
+  "gameTitle": "ARGON HMS QUIZE",
+  "playerRole": "OPERATOR",
+  "pageTitle": "Argon HMS Quize",
+  "colors": {
+    "primary": "#1E40AF",
+    "accent": "#3B82F6",
+    "light": "#60A5FA",
+    "quizBg": "0x0a1a3e",
+    "badge": "0x1E40AF",
+    "topBar": "0x3B82F6",
+    "titleStroke": "#0a1a3e"
+  },
+  "categories": {
+    "electrical": "⚡ PROSESSIKKERHET",
+    "fall": "🪜 ARBEID I HØYDEN",
+    "confined": "🔲 TRANGE ROM / INNELUKKET",
+    "chemical": "☠ KJEMISK / GASSFARE",
+    "ppe": "🦺 VERNEUTSTYR",
+    "emergency": "🚨 NØDPROSEDYRER OFFSHORE"
+  },
+  "questions": [
+    {
+      "id": 1,
+      "difficulty": 1,
+      "category": "electrical",
+      "question": "Hva er hovedformålet med en HAZOP-studie?",
+      "options": ["Identifisere avvik fra designhensikten som kan føre til farer", "Beregne produksjonskapasitet", "Planlegge vedlikeholdsintervaller", "Dokumentere utstyrsleverandører"],
+      "correctIndex": 0,
+      "explanation": "HAZOP (Hazard and Operability Study) bruker guideord for å systematisk identifisere avvik fra normal drift som kan skape farlige situasjoner."
+    },
+    {
+      "id": 2,
+      "difficulty": 1,
+      "category": "chemical",
+      "question": "Ved hvilken konsentrasjon av H2S (hydrogensulfid) i luft er gassen umiddelbart livsfarlig?",
+      "options": ["1 ppm", "10 ppm", "100 ppm", "1000 ppm"],
+      "correctIndex": 2,
+      "explanation": "H2S er livsfarlig ved ca. 100 ppm (IDLH). Ved 10 ppm er grensen for 8-timers eksponering. Over 100 ppm kan det føre til bevisstløshet og død i løpet av minutter."
+    },
+    {
+      "id": 3,
+      "difficulty": 2,
+      "category": "emergency",
+      "question": "Hva er den korrekte handlingsrekkefølgen ved gassalarm offshore?",
+      "options": ["Gå til mønstringsstasjon → ta på redningsvest → vent på instruksjoner", "Ring alarmsentralen → evakuer selv → varsle kolleger", "Fortsett arbeidet til det kommer ny beskjed", "Løp til nærmeste livbåt umiddelbart"],
+      "correctIndex": 0,
+      "explanation": "Ved gassalarm: Gå rolig til mønstringsstasjon, ta på redningsvest, og vent på instruksjoner fra beredskapsledelse. Ikke panikk, og følg opplært rute."
+    },
+    {
+      "id": 4,
+      "difficulty": 2,
+      "category": "ppe",
+      "question": "Hvilke klær er PÅBUDT i områder med brann- og eksplosjonsfare offshore?",
+      "options": ["Vanlige arbeidsklær i bomull", "Flammehemmende (FR) klær godkjent etter EN ISO 11612", "Syntetiske klær med refleks", "Regntøy med høy synlighet"],
+      "correctIndex": 1,
+      "explanation": "I områder med brann/eksplosjonsfare er flammehemmende (FR) klær påbudt. Syntetiske materialer smelter og forverrer brannskader."
+    },
+    {
+      "id": 5,
+      "difficulty": 3,
+      "category": "electrical",
+      "question": "Hva er formålet med en Arbeidstillatelse (AT) i olje- og gassindustrien?",
+      "options": ["Sikre at alle farer er identifisert og kontrollert før arbeid starter", "Dokumentere arbeidstimer for fakturering", "Registrere hvem som har tilgang til plattformen", "Planlegge helikoptertransport"],
+      "correctIndex": 0,
+      "explanation": "Arbeidstillatelsen (AT/PTW) er et formelt dokument som sikrer at alle farer er identifisert, risikoreduserende tiltak er på plass, og at arbeid kan utføres trygt."
+    }
+  ]
+}

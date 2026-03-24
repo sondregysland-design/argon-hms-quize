@@ -749,9 +749,12 @@ function drawStartScreen() {
 
     this.add.image(screenWidth / 25, screenHeight / 10, 'sign').setOrigin(0).setScale(screenHeight / 350);
 
-    this.add.text(screenWidth / 2, screenHeight / 12, 'ARGON HMS QUIZE', {
-        fontFamily: 'pixel_nums', fontSize: (screenWidth / 35), align: 'center', fill: '#3B82F6',
-        stroke: '#0a1a3e', strokeThickness: 4
+    var titleText = (gameConfig && gameConfig.gameTitle) ? gameConfig.gameTitle : 'HMS QUIZE';
+    var titleColor = (gameConfig && gameConfig.colors && gameConfig.colors.accent) ? gameConfig.colors.accent : '#3B82F6';
+    var titleStroke = (gameConfig && gameConfig.colors && gameConfig.colors.titleStroke) ? gameConfig.colors.titleStroke : '#0a1a3e';
+    this.add.text(screenWidth / 2, screenHeight / 12, titleText, {
+        fontFamily: 'pixel_nums', fontSize: (screenWidth / 35), align: 'center', fill: titleColor,
+        stroke: titleStroke, strokeThickness: 4
     }).setOrigin(0.5, 0);
 
     let propsY = screenHeight - platformHeight;
